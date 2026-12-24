@@ -1,4 +1,4 @@
-# Marketplace Operations Analytics (Olist)
+# Marketplace Delivery Intelligence — Late Delivery Prediction & Seller Performance Management(Olist)
 
 An analyst's daily, weekly and monthly routine on the public Olist Brazilian e-commerce data.
 
