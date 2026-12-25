@@ -1,3 +1,34 @@
+<!-- olist-decision-start -->
+# Olist | Late delivery prediction and seller performance
+
+**Where should a marketplace focus limited delivery support?** São Paulo had the most late deliveries, but Rio de Janeiro had 871 deliveries more than seven days late compared with São Paulo’s 555. The two states call for different responses. Allocate follow-up staff by volume and prioritise Rio for a review of severe delays.
+
+[Read the seven-page brief](powerbi/decision/Decision-Brief.pdf) · [Download the Power BI report](powerbi/decision/Olist-Delivery.pbix) · [Explore the editable project](powerbi/decision/Olist.pbip) · [See the analysis](cases/olist_delivery/README.md)
+
+![Brazilian state priorities by delay volume and severity](powerbi/decision/previews/01.png)
+
+## Seven decisions in Power BI
+
+| Report page | Finding and proposed action |
+|---|---|
+| [State priorities](powerbi/decision/previews/01.png) | 6,534 of 96,470 dated deliveries arrived late. Compare state volume with the count more than a week late before allocating staff. |
+| [City priorities](powerbi/decision/previews/02.png) | Rio city recorded 706 late orders against São Paulo’s 715 despite fewer than half as many deliveries. Investigate local dispatch and promise lengths. |
+| [Shipping routes](powerbi/decision/previews/03.png) | SP to RJ recorded 1,147 late deliveries out of 8,048 (14.25%). Compare with 4.70% within SP and examine handoff scans. |
+| [Customer experience](powerbi/decision/previews/04.png) | Among rated orders, one- and two-star reviews rose from 32.13% at 1–3 days late to 67.68% at 4–7 days. Pilot an update before day four. |
+| [Recovery](powerbi/decision/previews/05.png) | On 15 August 2018, route 113 recent cases to carrier tracing and 31 to seller checks. Reconcile 1,627 older records separately. |
+| [Seller review](powerbi/decision/previews/06.png) | 80 of 589 eligible sellers crossed the Wilson screening threshold. Investigate destination mix before attributing responsibility. |
+| [Review capacity](powerbi/decision/previews/07.png) | With 2,434 review slots, the model identified 251 late orders versus 199 for the shortest-promise rule. The rule led by 38 in August. Test both on later purchases before rollout. |
+
+## Methods and limits
+
+The [Olist dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) contains 99,441 orders. The original project uses DuckDB. The [standalone case](cases/olist_delivery/run.py) uses Python, SQLite and scikit-learn to evaluate 24,856 scored purchases from 1 May through 22 August 2018. Each day’s 10% review limit rounds down. The 26.13% gain measures additional late orders identified. A controlled intervention would be needed to estimate delays prevented or savings.
+
+The Power BI report uses a historical snapshot with masked merchant and case labels. Locations are approximate. Seller state represents a possible origin. The PDF and PNGs are independently rendered summaries. [Report definitions and filter tests](powerbi/decision/README.md) · [SQL](cases/olist_delivery/delivery_case/analysis.sql) · [Metric definitions](cases/olist_delivery/METRICS.md)
+
+---
+
+<!-- olist-decision-end -->
+
 # Marketplace Delivery Intelligence — Late Delivery Prediction & Seller Performance Management(Olist)
 
 An analyst's daily, weekly and monthly routine on the public Olist Brazilian e-commerce data.
