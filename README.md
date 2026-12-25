@@ -1,6 +1,8 @@
 <!-- olist-decision-start -->
 # Olist | Late delivery prediction and seller performance
 
+[![Dashboard](https://img.shields.io/badge/View%20Interactive%20Dashboard-00796B?style=for-the-badge)](https://poorani-muthu.github.io/Late-Delivery-Prediction-Seller-Performance-Management/)
+
 **Where should a marketplace focus limited delivery support?** São Paulo had the most late deliveries, but Rio de Janeiro had 871 deliveries more than seven days late compared with São Paulo’s 555. The two states call for different responses. Allocate follow-up staff by volume and prioritise Rio for a review of severe delays.
 
 [Read the seven-page brief](powerbi/decision/Decision-Brief.pdf) · [Download the Power BI report](powerbi/decision/Olist-Delivery.pbix) · [Explore the editable project](powerbi/decision/Olist.pbip) · [See the analysis](cases/olist_delivery/README.md)
@@ -11,6 +13,7 @@
 
 | Report page | Finding and proposed action |
 |---|---|
+
 | [State priorities](powerbi/decision/previews/01.png) | 6,534 of 96,470 dated deliveries arrived late. Compare state volume with the count more than a week late before allocating staff. |
 | [City priorities](powerbi/decision/previews/02.png) | Rio city recorded 706 late orders against São Paulo’s 715 despite fewer than half as many deliveries. Investigate local dispatch and promise lengths. |
 | [Shipping routes](powerbi/decision/previews/03.png) | SP to RJ recorded 1,147 late deliveries out of 8,048 (14.25%). Compare with 4.70% within SP and examine handoff scans. |
