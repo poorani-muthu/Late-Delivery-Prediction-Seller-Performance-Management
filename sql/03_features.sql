@@ -1,20 +1,26 @@
 CREATE SCHEMA IF NOT EXISTS feat;
 
--- Customer features (RFM). Snapshot = day after the last delivered purchase.
+-- RFM includes every delivered purchase. Only late_share requires valid dates.
 CREATE OR REPLACE TABLE feat.customer AS
 WITH snap AS (
   SELECT MAX(purchased_at) + INTERVAL 1 DAY AS snapshot_at
-  FROM mart.fact_orders WHERE order_status = 'delivered'
-), base AS (
-  SELECT customer_unique_id,
-         DATE_DIFF('day', MAX(purchased_at), ANY_VALUE(snapshot_at)) AS recency_days,
-         COUNT(*) AS frequency,
-         SUM(gmv) AS monetary,
-         AVG(review_score) AS avg_review,
-         AVG(is_late) AS late_share
-  FROM mart.fact_orders, snap
+  FROM mart.fact_orders
   WHERE order_status = 'delivered'
-  GROUP BY customer_unique_id
+), base AS (
+  SELECT o.customer_unique_id,
+         DATE_DIFF('day', MAX(o.purchased_at), s.snapshot_at) AS recency_days,
+         COUNT(*) AS frequency,
+         SUM(o.gmv) AS monetary,
+         AVG(o.review_score) AS avg_review,
+         AVG(o.is_late) FILTER (
+           WHERE o.delivered_at IS NOT NULL
+             AND o.estimated_at IS NOT NULL
+             AND o.is_late IS NOT NULL
+         ) AS late_share
+  FROM mart.fact_orders o
+  CROSS JOIN snap s
+  WHERE o.order_status = 'delivered'
+  GROUP BY o.customer_unique_id, s.snapshot_at
 ), scored AS (
   SELECT *,
          NTILE(5) OVER (ORDER BY recency_days DESC, customer_unique_id) AS r_score,
@@ -22,7 +28,6 @@ WITH snap AS (
   FROM base
 )
 SELECT *,
-  -- frequency is ~always 1 here, so use rules instead of quintiles
   CASE WHEN frequency >= 2 AND r_score >= 3 THEN 'Loyal'
        WHEN frequency >= 2 THEN 'Lapsing repeat'
        WHEN r_score >= 4 AND m_score >= 4 THEN 'New high value'
@@ -31,7 +36,7 @@ SELECT *,
        ELSE 'Dormant' END AS segment
 FROM scored;
 
--- Order features: ONLY information known at the moment of purchase
+-- delivered_at and is_late are for evaluation and historical cutoffs only.
 CREATE OR REPLACE TABLE feat.order_delivery AS
 WITH item AS (
   SELECT i.order_id,
@@ -53,13 +58,17 @@ WITH item AS (
   FROM mart.fact_orders o
   JOIN item USING (order_id)
   JOIN mart.dim_seller s ON s.seller_id = item.seller_id
-  WHERE o.order_status = 'delivered' AND o.delivered_at IS NOT NULL
+  WHERE o.order_status = 'delivered'
+    AND o.delivered_at IS NOT NULL
+    AND o.estimated_at IS NOT NULL
+    AND o.is_late IS NOT NULL
 )
--- Seller history uses only deliveries completed BEFORE this purchase
 SELECT b.*, h.seller_prior_orders, h.seller_prior_late_rate
 FROM base b
 LEFT JOIN LATERAL (
   SELECT COUNT(*) AS seller_prior_orders, AVG(x.is_late) AS seller_prior_late_rate
   FROM base x
-  WHERE x.seller_id = b.seller_id AND x.delivered_at < b.purchased_at
+  WHERE x.seller_id = b.seller_id
+    AND x.delivered_at < b.purchased_at
+    AND x.is_late IS NOT NULL
 ) h ON TRUE;

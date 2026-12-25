@@ -1,0 +1,58 @@
+// Create each measure separately. Percent format for rates, precision and recall.
+Open Orders = COUNTROWS(Recovery) + 0
+
+Older Orders = CALCULATE([Open Orders], KEEPFILTERS(Recovery[days_overdue] > 14))
+
+Open BRL = SUM(Recovery[gmv])
+
+Dated Deliveries = SUM(Delivery[orders])
+
+Delivery Late Rate = DIVIDE(SUM(Delivery[late_orders]), [Dated Deliveries])
+
+Review Sellers = CALCULATE(COUNTROWS(Sellers), KEEPFILTERS(Sellers[flag] = "Review")) + 0
+
+Selected Slots = IF(HASONEVALUE(PolicyDay[capacity]), SUM(PolicyDay[slots]))
+
+Model Hits = IF(HASONEVALUE(PolicyDay[capacity]), SUM(PolicyDay[model_hits]))
+
+Rule Hits = IF(HASONEVALUE(PolicyDay[capacity]), SUM(PolicyDay[promise_hits]))
+
+Random Hits = IF(HASONEVALUE(PolicyDay[capacity]), SUM(PolicyDay[random_expected]))
+
+Daily Precision = DIVIDE([Model Hits], [Selected Slots])
+
+Daily Recall = DIVIDE([Model Hits], SUM(PolicyDay[late_orders]))
+
+Random Lift = DIVIDE([Model Hits], [Random Hits])
+
+Extra Hits = IF(HASONEVALUE(PolicyDay[capacity]), [Model Hits] - [Rule Hits])
+
+// Recovery
+Carrier Checks = CALCULATE([Open Orders], KEEPFILTERS(Recovery[owner] = "Carrier trace"))
+
+Seller Checks = CALCULATE([Open Orders], KEEPFILTERS(Recovery[owner] = "Seller check"))
+
+Missing Values = COUNTBLANK(Recovery[gmv]) + 0
+
+// Reviews
+Eligible Orders = SUM(Reviews[orders])
+
+Late Orders Full = CALCULATE([Eligible Orders], Reviews[cohort] = "Late")
+
+Late Rate Full = DIVIDE([Late Orders Full], CALCULATE([Eligible Orders], REMOVEFILTERS(Reviews[cohort])))
+
+Poor Share = DIVIDE(SUM(Reviews[poor_reviews]), SUM(Reviews[reviewed]))
+
+Poor Late = CALCULATE([Poor Share], Reviews[cohort] = "Late")
+
+Poor On Time = CALCULATE([Poor Share], Reviews[cohort] = "On time")
+
+Review Gap pp = 100 * ([Poor Late] - [Poor On Time])
+
+// Sellers
+Eligible Sellers = COUNTROWS(Sellers) + 0
+
+// PolicyDay
+Scored Orders = IF(HASONEVALUE(PolicyDay[capacity]), SUM(PolicyDay[orders]))
+
+Relative Gain = DIVIDE([Extra Hits], [Rule Hits])

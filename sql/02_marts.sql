@@ -43,10 +43,16 @@ SELECT o.order_id, o.customer_id, c.customer_unique_id, c.customer_state,
        DATE_DIFF('day', o.order_purchase_timestamp,
                  o.order_delivered_customer_date) AS delivery_days,
        -- compare dates: the estimate is stored as midnight
-       CASE WHEN o.order_delivered_customer_date IS NULL THEN NULL
-            WHEN CAST(o.order_delivered_customer_date AS DATE)
-               > CAST(o.order_estimated_delivery_date AS DATE) THEN 1
-            ELSE 0 END AS is_late
+       CASE
+        WHEN o.order_delivered_customer_date IS NULL
+         OR o.order_estimated_delivery_date IS NULL
+          THEN NULL
+
+        WHEN CAST(o.order_delivered_customer_date AS DATE)
+         > CAST(o.order_estimated_delivery_date AS DATE)
+          THEN 1
+        ELSE 0
+       END AS is_late
 FROM raw.orders o
 JOIN raw.customers c USING (customer_id)
 LEFT JOIN items i USING (order_id)
