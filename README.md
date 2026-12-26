@@ -1,7 +1,7 @@
 <!-- olist-decision-start -->
 # Olist | Late delivery prediction and seller performance
 
-[![Dashboard](https://img.shields.io/badge/View%20Interactive%20Dashboard-00796B?style=for-the-badge)](https://poorani-muthu.github.io/Late-Delivery-Prediction-Seller-Performance-Management/)
+[![View Dashboard](https://img.shields.io/badge/View_Dashboard-00796B?style=for-the-badge&logo=github&logoColor=white)](https://poorani-muthu.github.io/Olist-Late-Delivery-Prediction/)
 
 **Where should a marketplace focus limited delivery support?** São Paulo had the most late deliveries, but Rio de Janeiro had 871 deliveries more than seven days late compared with São Paulo’s 555. The two states call for different responses. Allocate follow-up staff by volume and prioritise Rio for a review of severe delays.
 
